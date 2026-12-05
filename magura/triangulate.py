@@ -155,11 +155,20 @@ def _glossary(q, gloss, mp, k, expand=0):
             for f, s, why in files]
 
 
+BOYAN_WORDS_MODE = "vote"   # boyan's words: the D-masks guesses + the rare RM3 words of the nearest past tasks
+BOYAN_WORDS = 20            # simrgl exp17.16: 402 gold files in the top 10 vs 393 with 10 D-masks words (n.s.)
+
+
 def _boyan(q, d, k):
     """boyan's answer: {"files", "names", "words"} — the vocabulary's names from the query as is, their
-    files (the fifth source) and the D-masks words (simrgl exp17.8: D1)."""
+    files (the fifth source) and the project's words for the query: BOYAN_WORDS_MODE, BOYAN_WORDS of them
+    (an index without tasks.db: boyan gives its 10 D-masks words; simrgl exp17.8 D1, exp17.16)."""
     from boyan.search import open_index
-    return open_index(d).search(q, k=k)
+    ix = open_index(d)
+    try:
+        return ix.search(q, k=k, words_mode=BOYAN_WORDS_MODE, top_words=BOYAN_WORDS)
+    except TypeError:                                    # a boyan before words_mode (2026-12-06): its D-masks words
+        return ix.search(q, k=k)
 
 
 def _fuse(lists, k=TRI_K):
@@ -183,8 +192,8 @@ def triangulate(query, root=".", tools=None, k=50, top=10, singles=3, sources=No
     """Any of the five sources on one task, fused, plus each source's singles.
 
     boyan (the project's vocabulary, its own tool) answers first: its files are the fifth list, and
-    its D-masks words — the project's words for the query — are appended to the query the other
-    sources get (words=False: the query as typed). simrgl exp17.8: a newcomer's paraphrases 119 -> 144
+    its words for the query (D-masks guesses + rare RM3 words, BOYAN_WORDS of them) are appended to the
+    query the other sources get (words=False: the query as typed). simrgl exp17.8: a newcomer's paraphrases 119 -> 144
     gold files in the fused top 10 (21 / 5, p = 0.002); the developers' own text 141 -> 145, no harm.
 
     tools: names to use (default: every source the folder has). sources: find_sources(root)

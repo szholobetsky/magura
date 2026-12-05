@@ -6,7 +6,7 @@ A remote project is a name and, for each source, the address of the tool's web U
   gamayun   gamayun ui   (port 8095)  name = the gamayun project
   svitovyd  svitovyd ui  (port 8097)  name = the map's project name (as its Maps page lists it)
   glossary  alkonost     (port 8090)  name = "<project>" or "<project>/<glossary>"
-  boyan     boyan ui     (port 8094)  name = the boyan index (its vocabulary; its D-masks words go into the query)
+  boyan     boyan ui     (port 8094)  name = the boyan index (its vocabulary; its words go into the query)
 
 Kept as plain text in ~/.magura/remote.json — {project: {source: {host, port, user, password,
 name}}} — the same way every tool keeps its own password (netguard.py). The page writes them
@@ -227,7 +227,9 @@ def search_svitovyd(e, q, k, words):
 
 def search_boyan(e, q, k):
     """{"files", "names", "words"} — boyan answers first; its words go into the others' query."""
-    r = _call(e, "boyan", "/api/search", {"project": e["name"], "text": q, "k": min(k, 200)})
+    from .triangulate import BOYAN_WORDS, BOYAN_WORDS_MODE
+    r = _call(e, "boyan", "/api/search", {"project": e["name"], "text": q, "k": min(k, 200),
+                                           "words_mode": BOYAN_WORDS_MODE, "top_words": BOYAN_WORDS})
     r["files"] = [{"file": str(f["file"]).replace("\\", "/"), "score": f.get("score"), "why": f.get("why", "")}
                   for f in r.get("files") or []]
     return r
