@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magura</title>
+<link rel="stylesheet" href="/ui/style.css">
+<link rel="stylesheet" id="theme-link" disabled>
+<script>
+  (function () {
+    var t = '';
+    try { t = localStorage.getItem('magura-theme') || ''; } catch (e) {}
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q !== null) { t = q === 'magura' ? '' : q; try { localStorage.setItem('magura-theme', t); } catch (e) {} }
+    if (t) { var l = document.getElementById('theme-link'); l.href = '/ui/themes/' + t + '.css'; l.disabled = false;
+             document.documentElement.setAttribute('data-theme', t); }
+  })();
+</script>
+<script src="/ui/i18n.js"></script>
+<script src="/ui/lang/en.js"></script>
+<script src="/ui/lang/uk.js"></script>
+<script src="/ui/lang/de.js"></script>
+<script src="/ui/lang/fr.js"></script>
+<script src="/ui/lang/es.js"></script>
+<script src="/ui/lang/pt.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">🕸️ Magura <small data-i18n="tagline">the image of a term across the code</small></div>
+  <nav>
+    <button class="tab active" data-tab="tri" data-i18n="tab_tri">Triangulate</button>
+    <button class="tab" data-tab="trace" data-i18n="tab_trace">Trace</button>
+    <button class="tab" data-tab="image" data-i18n="tab_image">Image</button>
+    <button class="tab" data-tab="search" data-i18n="tab_search">Search</button>
+    <button class="tab" data-tab="remote" data-i18n="tab_remote">Remote</button>
+  </nav>
+  <input id="root" data-i18n-title="root_title" data-i18n-ph="root_ph">
+  <select id="roots" data-i18n-title="root_title"></select>
+  <button id="open" class="small" data-i18n="open">Open</button>
+  <select id="theme" data-i18n-title="theme_title"></select>
+  <select id="lang" data-i18n-title="lang_title"></select>
+</header>
+<main>
+  <div id="sources" class="sources"></div>
+
+  <!-- TRIANGULATE -->
+  <section id="tab-tri" class="panel active">
+    <textarea id="tri-task" rows="3" data-i18n-ph="task_ph"></textarea>
+    <div class="row">
+      <span data-i18n="sources_use">sources:</span>
+      <label><input type="checkbox" class="src" value="simargl" checked> simargl</label>
+      <label><input type="checkbox" class="src" value="gamayun" checked> gamayun</label>
+      <label><input type="checkbox" class="src" value="svitovyd" checked> svitovyd</label>
+      <label><input type="checkbox" class="src" value="glossary" checked> glossary</label>
+      <label data-i18n-title="boyan_title"><input type="checkbox" class="src" value="boyan" checked> boyan</label>
+      <label data-i18n-title="top_title"><span data-i18n="top">top</span> <input id="tri-top" type="number" min="1" max="50" value="10"></label>
+      <label data-i18n-title="singles_title"><span data-i18n="singles">singles</span> <input id="tri-singles" type="number" min="0" max="10" value="3"></label>
+      <label data-i18n-title="expand_title"><span data-i18n="expand">expand</span> <input id="tri-expand" type="number" min="0" max="20" value="0"></label>
+      <button id="tri-go" class="primary" data-i18n="find">Find</button>
+      <span id="tri-status" class="dim"></span>
+    </div>
+    <div id="tri-out"></div>
+  </section>
+
+  <!-- TRACE -->
+  <section id="tab-trace" class="panel">
+    <div class="row">
+      <input id="tr-field" data-i18n-ph="field_ph" style="min-width:220px">
+      <input id="tr-scope" data-i18n-ph="scope_ph" data-i18n-title="scope_title">
+      <label><input type="checkbox" id="tr-tests"> <span data-i18n="tests">tests too</span></label>
+      <label><input type="checkbox" id="tr-history" checked> <span data-i18n="history">history bridges</span></label>
+      <label data-i18n-title="arrows_title"><span data-i18n="arrows_n">arrows</span> <input id="tr-n" type="number" min="0" max="400" value="60"></label>
+      <button id="tr-go" class="primary" data-i18n="trace">Trace</button>
+      <span id="tr-status" class="dim"></span>
+    </div>
+    <div id="tr-out"></div>
+  </section>
+
+  <!-- IMAGE -->
+  <section id="tab-image" class="panel">
+    <div class="row">
+      <input id="im-term" data-i18n-ph="term_ph" style="min-width:260px">
+      <button id="im-go" class="primary" data-i18n="show">Show</button>
+      <span id="im-status" class="dim"></span>
+    </div>
+    <div id="im-out"></div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="tab-search" class="panel">
+    <textarea id="se-task" rows="3" data-i18n-ph="task_ph"></textarea>
+    <div class="row">
+      <label data-i18n-title="expand_title"><span data-i18n="expand">expand</span> <input id="se-expand" type="number" min="0" max="20" value="0"></label>
+      <button id="se-go" class="primary" data-i18n="find">Find</button>
+      <span id="se-status" class="dim"></span>
+    </div>
+    <div id="se-out"></div>
+  </section>
+
+  <div id="snip" class="side"></div>
+  <!-- REMOTE: the tools' web UIs on other devices (remote.py); values are written, never shown -->
+  <section id="tab-remote" class="panel">
+    <h2 data-i18n="rm_list_h">Remote projects</h2>
+    <div id="rm-list"></div>
+    <h2 data-i18n="rm_form_h">Save a source</h2>
+    <div class="row">
+      <label><span data-i18n="rm_project">project</span> <input id="rm-project" list="rm-projects" autocomplete="off"></label>
+      <datalist id="rm-projects"></datalist>
+      <label><span data-i18n="rm_source">source</span> <select id="rm-source">
+        <option value="simargl">simargl</option><option value="gamayun">gamayun</option>
+        <option value="svitovyd">svitovyd</option><option value="glossary">glossary (alkonost)</option>
+        <option value="boyan">boyan</option></select></label>
+    </div>
+    <div class="row">
+      <input id="rm-host" data-i18n-ph="rm_host" autocomplete="off" style="width:170px">
+      <input id="rm-port" type="number" min="1" max="65535" style="width:90px">
+      <input id="rm-user" data-i18n-ph="rm_user" autocomplete="off" style="width:130px">
+      <input id="rm-pass" type="password" data-i18n-ph="rm_password" autocomplete="new-password" style="width:150px">
+      <input id="rm-name" autocomplete="off" style="min-width:220px">
+      <button id="rm-save" class="primary" data-i18n="rm_save">Save</button>
+      <span id="rm-status" class="dim"></span>
+    </div>
+    <p class="help" data-i18n="rm_help"></p>
+  </section>
+</main>
+<script src="/ui/app.js"></script>
+<script src="/netguard.js" defer></script>  <!-- password + network warning (netguard.py) -->
+</body>
+</html>

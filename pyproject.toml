@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "magura"
+version = "0.0.1"
+description = "The image of a term across a code base, without a build: a glossary term, the code names that carry it (a svitovyd map), the files that define and use them — and task text to files through those images."
+requires-python = ">=3.10"
+license = "MIT"
+readme = {file = "README.md", content-type = "text/markdown"}
+dependencies = [
+    "flask>=3.0",
+    "waitress>=2.1",   # the web UI (magura ui), as the rest of the pantheon: runs on a phone
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+magura = "magura.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["magura*"]
+
+[tool.setuptools.package-data]
+"magura" = ["webui/*.html", "webui/*.js", "webui/*.css", "webui/lang/*.js", "webui/themes/*.css"]
