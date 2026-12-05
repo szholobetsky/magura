@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "magura"
-version = "0.0.1"
+version = "0.1.1"
 description = "The image of a term across a code base, without a build: a glossary term, the code names that carry it (a svitovyd map), the files that define and use them — and task text to files through those images."
 requires-python = ">=3.10"
 license = "MIT"
