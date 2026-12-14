@@ -29,7 +29,7 @@
 <header>
   <div class="brand">🕸️ Magura <small data-i18n="tagline">the image of a term across the code</small></div>
   <nav>
-    <button class="tab active" data-tab="tri" data-i18n="tab_tri">Triangulate</button>
+    <button class="tab active" data-tab="cons" data-i18n="tab_cons">Consensus</button>
     <button class="tab" data-tab="trace" data-i18n="tab_trace">Trace</button>
     <button class="tab" data-tab="image" data-i18n="tab_image">Image</button>
     <button class="tab" data-tab="search" data-i18n="tab_search">Search</button>
@@ -44,9 +44,9 @@
 <main>
   <div id="sources" class="sources"></div>
 
-  <!-- TRIANGULATE -->
-  <section id="tab-tri" class="panel active">
-    <textarea id="tri-task" rows="3" data-i18n-ph="task_ph"></textarea>
+  <!-- CONSENSUS -->
+  <section id="tab-cons" class="panel active">
+    <textarea id="cons-task" rows="3" data-i18n-ph="task_ph"></textarea>
     <div class="row">
       <span data-i18n="sources_use">sources:</span>
       <label><input type="checkbox" class="src" value="simargl" checked> simargl</label>
@@ -54,13 +54,13 @@
       <label><input type="checkbox" class="src" value="svitovyd" checked> svitovyd</label>
       <label><input type="checkbox" class="src" value="glossary" checked> glossary</label>
       <label data-i18n-title="boyan_title"><input type="checkbox" class="src" value="boyan" checked> boyan</label>
-      <label data-i18n-title="top_title"><span data-i18n="top">top</span> <input id="tri-top" type="number" min="1" max="50" value="10"></label>
-      <label data-i18n-title="singles_title"><span data-i18n="singles">singles</span> <input id="tri-singles" type="number" min="0" max="10" value="3"></label>
-      <label data-i18n-title="expand_title"><span data-i18n="expand">expand</span> <input id="tri-expand" type="number" min="0" max="20" value="0"></label>
-      <button id="tri-go" class="primary" data-i18n="find">Find</button>
-      <span id="tri-status" class="dim"></span>
+      <label data-i18n-title="top_title"><span data-i18n="top">top</span> <input id="cons-top" type="number" min="1" max="50" value="10"></label>
+      <label data-i18n-title="singles_title"><span data-i18n="singles">singles</span> <input id="cons-singles" type="number" min="0" max="10" value="3"></label>
+      <label data-i18n-title="expand_title"><span data-i18n="expand">expand</span> <input id="cons-expand" type="number" min="0" max="20" value="0"></label>
+      <button id="cons-go" class="primary" data-i18n="find">Find</button>
+      <span id="cons-status" class="dim"></span>
     </div>
-    <div id="tri-out"></div>
+    <div id="cons-out"></div>
   </section>
 
   <!-- TRACE -->

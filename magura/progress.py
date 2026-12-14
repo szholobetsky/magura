@@ -3,7 +3,7 @@
   start(total, name)  begin a command's steps (cli.py); step(what) anywhere inside: the previous step ends
                       (its seconds printed), "magura [3/6] svitovyd: code names ..." begins; done() ends
                       the last step and prints the total
-  total(n)            the number of steps, once known (triangulate: the sources the folder has + the fusion)
+  total(n)            the number of steps, once known (consensus: the sources the folder has + the fusion)
 
 Printed to stderr and only when stderr is a terminal (or MAGURA_PROGRESS=1; =0 never): an agent reading
 magura's answer (1bcoder's /search_code, pi's bash) must not get these lines in its prompt.

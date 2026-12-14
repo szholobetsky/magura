@@ -1,6 +1,6 @@
 I18N.fr = {
   tagline: "l'image d'un terme à travers le code",
-  tab_tri: 'Triangulation', tab_trace: 'Trace', tab_image: 'Image', tab_search: 'Recherche',
+  tab_cons: 'Consensus', tab_trace: 'Trace', tab_image: 'Image', tab_search: 'Recherche',
   root_title: 'Le dossier du projet : .svitovyd, .simargl, .gamayun, .1bcoder/glossary', root_ph: 'dossier du projet',
   open: 'Ouvrir', theme_title: 'Thème', lang_title: 'Langue', theme_auto: 'Magura (auto)',
   task_ph: 'Une tâche : titre et description',
@@ -58,7 +58,7 @@ I18N.fr = {
   rm_ph_svitovyd: "carte là-bas (nom de son projet)",
   rm_ph_glossary: "projet alkonost là-bas (ou projet/glossaire)",
   src_remote: "distant",
-  rm_help: "Triangulation via les interfaces web des outils sur d’autres appareils, sans télécharger leurs index (seul un glossaire est récupéré, avec la carte, car l’appariement terme -> code se fait ici). Par source : adresse et port de la page de l’outil, identifiant et mot de passe s’il y en a, et le nom du projet là-bas. Gardé en clair dans ~/.magura/remote.json et jamais affiché ici ; réenregistrer une source la remplace. L’outil distant doit être lancé ouvert au réseau (--bind 0.0.0.0).",
+  rm_help: "Consensus via les interfaces web des outils sur d’autres appareils, sans télécharger leurs index (seul un glossaire est récupéré, avec la carte, car l’appariement terme -> code se fait ici). Par source : adresse et port de la page de l’outil, identifiant et mot de passe s’il y en a, et le nom du projet là-bas. Gardé en clair dans ~/.magura/remote.json et jamais affiché ici ; réenregistrer une source la remplace. L’outil distant doit être lancé ouvert au réseau (--bind 0.0.0.0).",
   boyan_title: "Le vocabulaire propre du projet (boyan) : les fichiers de ses noms comme cinquième source, ses mots ajoutés à la requête des autres", boyan_names: "boyan — les noms du projet :",
   boyan_words: "boyan — les mots du projet, ajoutés à la requête :", boyan_words_off: "boyan — les mots du projet (non ajoutés) :",
 };

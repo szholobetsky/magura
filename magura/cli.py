@@ -1,4 +1,4 @@
-"""magura image <term> | magura search "<task>" | magura triangulate "<task>" — the image of a term,
+"""magura image <term> | magura search "<task>" | magura consensus "<task>" — the image of a term,
 and the fusion of every source (simargl, gamayun, svitovyd, glossary, boyan) on one task.
 
 The glossary folder: --glossary, else the only folder in ./.1bcoder/glossary/.
@@ -37,9 +37,9 @@ def _glossary(path):
     return gl.load(path)
 
 
-def _triangulate(a):
-    """The fusion from the console — the home of `triangulate` (simargl's command forwards here)."""
-    from .triangulate import SOURCES, find_sources, triangulate
+def _consensus(a):
+    """The fusion from the console — `magura consensus`."""
+    from .consensus import SOURCES, find_sources, consensus
     query = sys.stdin.read().strip() if a.task == "-" else a.task
     if not query:
         sys.exit("magura: empty task")
@@ -55,7 +55,7 @@ def _triangulate(a):
             src[key] = val
     tools = [t.strip() for t in a.tools.split(",") if t.strip()] if a.tools else None
     try:
-        r = triangulate(query, root, tools=tools, k=max(50, a.top_n), top=a.top_n, singles=a.singles, sources=src,
+        r = consensus(query, root, tools=tools, k=max(50, a.top_n), top=a.top_n, singles=a.singles, sources=src,
                         expand=a.expand, drop_gone=False, words=not a.no_words)
         from . import progress
         progress.done()                            # the steps end before the answer is printed
@@ -135,7 +135,7 @@ def main(argv=None):
     ps.add_argument("--format", choices=["text", "json", "paths"], default="text")
     ps.add_argument("--expand", type=int, default=0, metavar="N",
                     help="add the N glossary terms nearest to the task by meaning (needs the glossary's simargl index)")
-    pt = sub.add_parser("triangulate", help="any of simargl, gamayun, svitovyd, glossary, boyan on one task, fused")
+    pt = sub.add_parser("consensus", help="any of simargl, gamayun, svitovyd, glossary, boyan on one task, fused")
     pt.add_argument("task", help="the task text (title + description), or '-' to read it from stdin")
     pt.add_argument("--root", default=".", help="the project folder the sources are looked for in (default: .)")
     pt.add_argument("--store-dir", default=".simargl", help="simargl's store (default: <root>/.simargl)")
@@ -162,7 +162,7 @@ def main(argv=None):
         pd.add_argument("--tests", action="store_true", help="count the test layer too")
         pd.add_argument("--lines", type=int, default=4, help="lines shown per layer")
         pd.add_argument("--format", choices=["text", "json"], default="text")
-    pu = sub.add_parser("ui", help="the web UI (Flask): triangulate, trace, image, search")
+    pu = sub.add_parser("ui", help="the web UI (Flask): consensus, trace, image, search")
     pu.add_argument("--root", default=".", help="the project folder to open first")
     pu.add_argument("--bind", dest="bind", default=None, metavar="ADDR",
                     help="where to listen: 127.0.0.1 = this computer only (default), 0.0.0.0 = the network; else \"bind\" in ~/.magura/config.json")
@@ -171,11 +171,11 @@ def main(argv=None):
     if a.cmd == "ui":
         from .server import serve
         return serve(a.root, a.bind, a.port)
-    if a.cmd == "triangulate":
+    if a.cmd == "consensus":
         from . import progress
         progress.start(None, "magura", a.progress)
         try:
-            return _triangulate(a)
+            return _consensus(a)
         finally:
             progress.done()
     if a.cmd in ("trace", "dead"):

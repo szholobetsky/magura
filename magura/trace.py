@@ -52,7 +52,7 @@ def trace(root, field, include_tests=False, scope=None, between=True):
     files_arrows, bridges = [], []
     if between and ms:
         from .arrows import arrows_between, history_bridges
-        from .triangulate import find_sources
+        from .consensus import find_sources
         files_arrows = arrows_between(root, ms)
         import os
         from .codemap import find_map

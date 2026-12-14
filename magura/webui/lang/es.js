@@ -1,6 +1,6 @@
 I18N.es = {
   tagline: 'la imagen de un término a través del código',
-  tab_tri: 'Triangulación', tab_trace: 'Rastro', tab_image: 'Imagen', tab_search: 'Búsqueda',
+  tab_cons: 'Consenso', tab_trace: 'Rastro', tab_image: 'Imagen', tab_search: 'Búsqueda',
   root_title: 'La carpeta del proyecto: .svitovyd, .simargl, .gamayun, .1bcoder/glossary', root_ph: 'carpeta del proyecto',
   open: 'Abrir', theme_title: 'Tema', lang_title: 'Idioma', theme_auto: 'Magura (auto)',
   task_ph: 'Una tarea: título y descripción',
@@ -58,7 +58,7 @@ I18N.es = {
   rm_ph_svitovyd: "mapa allí (nombre de su proyecto)",
   rm_ph_glossary: "proyecto alkonost allí (o proyecto/glosario)",
   src_remote: "remoto",
-  rm_help: "Triangulación a través de las interfaces web de las herramientas en otros dispositivos, sin descargar sus índices (solo se trae un glosario, con el mapa, porque el emparejamiento término -> código se hace aquí). Por fuente: dirección y puerto de la página de la herramienta, usuario y contraseña si los tiene, y el nombre del proyecto allí. Se guarda en texto plano en ~/.magura/remote.json y nunca se muestra aquí; guardar una fuente de nuevo la reemplaza. La herramienta remota debe iniciarse abierta a la red (--bind 0.0.0.0).",
+  rm_help: "Consenso a través de las interfaces web de las herramientas en otros dispositivos, sin descargar sus índices (solo se trae un glosario, con el mapa, porque el emparejamiento término -> código se hace aquí). Por fuente: dirección y puerto de la página de la herramienta, usuario y contraseña si los tiene, y el nombre del proyecto allí. Se guarda en texto plano en ~/.magura/remote.json y nunca se muestra aquí; guardar una fuente de nuevo la reemplaza. La herramienta remota debe iniciarse abierta a la red (--bind 0.0.0.0).",
   boyan_title: "El vocabulario propio del proyecto (boyan): los archivos de sus nombres como quinta fuente, sus palabras añadidas a la consulta de los demás", boyan_names: "boyan — los nombres del proyecto:",
   boyan_words: "boyan — las palabras del proyecto, añadidas a la consulta:", boyan_words_off: "boyan — las palabras del proyecto (no añadidas):",
 };

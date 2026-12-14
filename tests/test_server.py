@@ -1,4 +1,4 @@
-"""The web UI's API on a small project: sources, image, trace, triangulate (glossary only),
+"""The web UI's API on a small project: sources, image, trace, consensus (glossary only),
 the snippet and its guard against paths outside the project; the page and every UI file load."""
 import json
 import os
@@ -60,9 +60,9 @@ def test_image_and_trace(project):
     assert any(a["how"] == "reads the column" for a in r["file_arrows"])
 
 
-def test_triangulate_with_the_glossary_alone(project):
+def test_consensus_with_the_glossary_alone(project):
     root, c = project
-    code, r = post(c, "/api/triangulate", {"root": root, "task": "min alias length", "tools": ["glossary"]})
+    code, r = post(c, "/api/consensus", {"root": root, "task": "min alias length", "tools": ["glossary"]})
     assert code == 200 and r["used"] == ["glossary"]
 
 

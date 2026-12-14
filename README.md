@@ -28,11 +28,11 @@ magura search "add a new lint rule that reports identifiers longer than 8 charac
   and the glossary stands between them.
 
 ```
-magura triangulate "add a new lint rule that reports identifiers longer than 8 characters"
-magura triangulate "<task>" --tools gamayun,svitovyd,glossary --format paths
+magura consensus "add a new lint rule that reports identifiers longer than 8 characters"
+magura consensus "<task>" --tools gamayun,svitovyd,glossary --format paths
 ```
 
-- **triangulate** — any of five sources on one task, merged by reciprocal rank fusion
+- **consensus** — any of five sources on one task, their ranked lists fused by reciprocal rank fusion
   (equal weights, k = 60): simargl (vectors of past tasks), gamayun (statistics of the
   history), svitovyd (the code map), the glossary (the images above), boyan (the project's own
   vocabulary, `<folder>/.boyan/`). boyan answers first: its names' files are the fifth list, and its
@@ -55,13 +55,13 @@ magura ui --root C:\path\to\project     # the web UI, http://127.0.0.1:8092
   the database (a column of a DDL or a migration and a MyBatis query that names its table),
   a mapper and the classes it maps, the calls of a svitovyd map of depth 3 (`.svitovyd/map_d3.txt`,
   kept when the caller imports the target); and gamayun's history bridges (files changed together).
-- **ui** — Flask + waitress, as the rest of the pantheon (8 themes, 6 languages): Triangulate (the
+- **ui** — Flask + waitress, as the rest of the pantheon (8 themes, 6 languages): Consensus (the
   sources ticked, the fused top, the singles), Trace (the picture: lanes of layers, file cards with
   the kinds of their mentions, arrows; click a file for its arrows and mentions, a line for the
   code around it), Image, Search, Remote. Listens on 127.0.0.1; `--bind 0.0.0.0` (or `"bind"` in `~/.magura/config.json`)
   opens it to the network; a foreign `Host` (DNS rebinding) or another site's request is refused, and with no password every page warns where it is visible — set one with the lock button
   (HTTP Basic auth, `~/.magura/config.json`) or mark the address as a private network.
-- **Remote** — a remote project: Triangulate over simargl, gamayun, svitovyd, boyan (port 8094) and an
+- **Remote** — a remote project: Consensus over simargl, gamayun, svitovyd, boyan (port 8094) and an
   alkonost glossary running on other devices (phones), nothing downloaded but the glossary and its map (the
   term -> code matching runs here). Per source: address, port, login, password and the project's
   name there — written into `~/.magura/remote.json` (plain text, like every tool's password) and
@@ -128,7 +128,7 @@ magura is one of fifteen tools that together form an **intellectual development 
 | **[alkonost](https://github.com/szholobetsky/alkonost)** | Browser cockpit for 1bcoder's flows — the `deepagent_*` spec pipeline (plan tree → specs → task board) and the glossary (build, browse, search), tuned for small local models |
 | **[gamayun](https://github.com/szholobetsky/gamayun)** | Statistical ontology without an LLM — builds triples of terms, identifiers, files and modules from task history or a folder of documents and code; every triple carries its significance test |
 | **[mokosh](https://github.com/szholobetsky/mokosh)** | Dataset gathering — commits of a git repository and the tasks of its tracker (Jira, GitHub, GitLab, YouTrack) in one SQLite database that the other tools read |
-| **[magura](https://github.com/szholobetsky/magura)** | The image of a term across the code, without a build — glossary term → code names → files; triangulation of simargl, gamayun, svitovyd, the glossary and boyan with each source's singles; a field traced through the layers |
+| **[magura](https://github.com/szholobetsky/magura)** | The image of a term across the code, without a build — glossary term → code names → files; the consensus of simargl, gamayun, svitovyd, the glossary and boyan with each source's singles; a field traced through the layers |
 | **[boyan](https://github.com/szholobetsky/boyan)** | The project's own vocabulary — the names a project uses for its parts, learned from its files and task history without an LLM, and a translator (word2vec on the project) from anyone's words to those names and their files; magura's fifth, independent source |
 | **[khors](https://github.com/szholobetsky/khors)** | Markdown document editor inside vyrii and alkonost — write beside the chat, a small local model rewrites the selection or writes at the cursor (shown as a diff to accept), Save as md / ODT / ODP in a theme with formulas and diagrams as LibreOffice objects |
 | **[chur](https://github.com/szholobetsky/chur)** | Projects as folders of md files — a table of your projects with their fields (sort, filter, saved views), a full-text search that shows the place, the values used in each field, and the same words in the other tools' records (yasna, 1bcoder, alkonost, vyrii); no database, the files are the only truth |

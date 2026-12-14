@@ -1,18 +1,17 @@
-"""Triangulation over any of four sources: simargl (vectors of past tasks and code), gamayun
+"""The consensus of any of four sources: simargl (vectors of past tasks and code), gamayun
 (statistics of the history), svitovyd (the code map) and the glossary (Magura's own: task
 -> glossary terms -> their images in the code).
 
 Each source ranks files for the task on its own; the lists are merged by reciprocal rank
-fusion with equal weights (k = 60, as simargl's triangulation, simrgl exp10). A file only one
+fusion with equal weights (k = 60, simrgl exp10). A file only one
 source found sinks below what two sources half agree on — so besides the fused list every
 source's own best files that the fused top does not hold are given apart ("singles"): with
 the fused top 10 and 3 singles a source, sqlfluff's new-rule task got 5 of the 6 files a rule
 needs in 22 (simrgl exp15.1), the registration file only through the glossary.
 
 Every source is optional (the tool installed and its index in the folder); without simargl
-nothing needs Ollama or an embedding model. Moved here from simargl/triangulate.py: simargl's
-`triangulate` (its CLI, its web page, 1bcoder's /search_code) hands the work to this one when
-Magura is installed, and keeps its own code for exp10 / exp11 (SIMARGL_OWN_TRIANGULATION=1).
+nothing needs Ollama or an embedding model. The ranked recommendation sets of the sources are
+compared and fused into one consensus. 1bcoder's /search_code calls `magura consensus`.
 """
 from __future__ import annotations
 
@@ -181,13 +180,13 @@ def _fuse(lists, k=TRI_K):
     return [{"file": f, "score": round(score[f], 5), "ranks": ranks[f], "tools": len(ranks[f])} for f in order]
 
 
-# ── triangulation ─────────────────────────────────────────────────────────────
+# ── consensus ─────────────────────────────────────────────────────────────
 
 STEP = {"simargl": "similar past tasks (embedding)", "gamayun": "the ontology of the task history",
         "svitovyd": "code names (the map)", "glossary": "glossary terms -> code names"}
 
 
-def triangulate(query, root=".", tools=None, k=50, top=10, singles=3, sources=None, expand=0,
+def consensus(query, root=".", tools=None, k=50, top=10, singles=3, sources=None, expand=0,
                 mode="task", sort="freq", top_k=10, errors=None, drop_gone=True, root_given=True, words=True):
     """Any of the five sources on one task, fused, plus each source's singles.
 

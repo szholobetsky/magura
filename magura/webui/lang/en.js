@@ -1,6 +1,6 @@
 I18N.en = {
   tagline: 'the image of a term across the code',
-  tab_tri: 'Triangulate', tab_trace: 'Trace', tab_image: 'Image', tab_search: 'Search',
+  tab_cons: 'Consensus', tab_trace: 'Trace', tab_image: 'Image', tab_search: 'Search',
   root_title: 'The project folder: its .svitovyd, .simargl, .gamayun, .1bcoder/glossary', root_ph: 'project folder',
   open: 'Open', theme_title: 'Theme', lang_title: 'Language', theme_auto: 'Magura (auto)',
   task_ph: 'A task: its title and description',
@@ -58,7 +58,7 @@ I18N.en = {
   rm_ph_svitovyd: "map there (its project name)",
   rm_ph_glossary: "alkonost project there (or project/glossary)",
   src_remote: "remote",
-  rm_help: "Triangulate over the tools' web UIs on other devices, without downloading their indexes (only a glossary is fetched, with the map, because the term -> code matching runs here). Each source: the device's address and the port of the tool's page, its login and password if it has one, and the name of the project there. Kept as plain text in ~/.magura/remote.json and never shown on this page; saving a source again replaces it. The remote tool must be started open to the network (--bind 0.0.0.0). A remote project then appears in the project list (🌐) and works in Triangulate.",
+  rm_help: "Consensus over the tools' web UIs on other devices, without downloading their indexes (only a glossary is fetched, with the map, because the term -> code matching runs here). Each source: the device's address and the port of the tool's page, its login and password if it has one, and the name of the project there. Kept as plain text in ~/.magura/remote.json and never shown on this page; saving a source again replaces it. The remote tool must be started open to the network (--bind 0.0.0.0). A remote project then appears in the project list (🌐) and works in Consensus.",
   boyan_title: "The project's own vocabulary (boyan): its names' files as a fifth source, its words added to what the others are asked", boyan_names: "boyan — the project's names:",
   boyan_words: "boyan — the project's words, added to the query:", boyan_words_off: "boyan — the project's words (not added):",
 };

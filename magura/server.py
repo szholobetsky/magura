@@ -9,7 +9,7 @@ One project folder at a time: every request names its root (the folder with .svi
 
   GET  /api/projects                          the start folder + folders opened here + the pantheon's registries
   POST /api/sources   {root}                  what the folder has (simargl, gamayun, map, map_d3, glossary)
-  POST /api/triangulate {root, task, tools, top, singles, expand}
+  POST /api/consensus {root, task, tools, top, singles, expand}
   POST /api/image     {root, term}            the code names that carry a term, their files
   POST /api/search    {root, task, expand}    task -> glossary terms -> images -> files
   POST /api/trace     {root, field, scope, tests}   mentions by layer and kind, arrows, history bridges
@@ -18,7 +18,7 @@ One project folder at a time: every request names its root (the folder with .svi
   POST /api/remote/save  {project, source, host, port, user, password, name}   write (replace) one source
   POST /api/remote/delete {project, source?}  forget one source or the whole remote project
   POST /api/remote/check {project}            does each saved source answer
-A remote project ("remote:<name>" in the place of root) works in Triangulate only (remote.py).
+A remote project ("remote:<name>" in the place of root) works in Consensus only (remote.py).
 """
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ def _remember(root):
 def _root(data):
     root = (data.get("root") or _start).strip()
     if root.startswith(remote.PREFIX):
-        raise ValueError("a remote project: only Triangulate works on it (the rest reads the code here)")
+        raise ValueError("a remote project: only Consensus works on it (the rest reads the code here)")
     if not os.path.isdir(root):
         raise ValueError(f"no such folder: {root}")
     return os.path.abspath(root)
@@ -144,7 +144,7 @@ def create_app():
 
     @app.post("/api/sources")
     def sources():
-        from .triangulate import find_sources
+        from .consensus import find_sources
         d = request.get_json(force=True) or {}
         if (d.get("root") or "").startswith(remote.PREFIX):
             name = d["root"][len(remote.PREFIX):]
@@ -166,9 +166,9 @@ def create_app():
             _remember(root)
         return jsonify(src)
 
-    @app.post("/api/triangulate")
+    @app.post("/api/consensus")
     def tri():
-        from .triangulate import find_sources, triangulate
+        from .consensus import find_sources, consensus
         d = request.get_json(force=True) or {}
         if (d.get("root") or "").startswith(remote.PREFIX):            # the tools on other devices
             root, root_given = ".", False
@@ -178,7 +178,7 @@ def create_app():
             src = find_sources(root)
             if d.get("glossary"):
                 src["glossary"] = os.path.join(root, ".1bcoder", "glossary", d["glossary"])
-        r = triangulate(d.get("task", ""), root, tools=d.get("tools") or None, top=int(d.get("top") or 10),
+        r = consensus(d.get("task", ""), root, tools=d.get("tools") or None, top=int(d.get("top") or 10),
                         singles=int(d.get("singles") or 3), sources=src, expand=int(d.get("expand") or 0),
                         root_given=root_given, words=d.get("words", True) is not False)
         r["fused"] = r["fused"][: max(r["top"], 20)]
@@ -214,7 +214,7 @@ def create_app():
         from . import glossary as gl
         from .codemap import CodeMap
         from .image import image
-        from .triangulate import find_sources
+        from .consensus import find_sources
         d = request.get_json(force=True) or {}
         root = _root(d)
         src = find_sources(root)
@@ -231,7 +231,7 @@ def create_app():
         from . import glossary as gl
         from .codemap import CodeMap
         from .image import expand_terms, search
-        from .triangulate import find_sources
+        from .consensus import find_sources
         d = request.get_json(force=True) or {}
         root = _root(d)
         src = find_sources(root)

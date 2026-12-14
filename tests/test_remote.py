@@ -1,4 +1,4 @@
-"""Remote projects: the tools' web UIs on other devices answer Triangulate (remote.py).
+"""Remote projects: the tools' web UIs on other devices answer Consensus (remote.py).
 Five fake services on real local ports, each behind Basic auth as netguard makes it."""
 import base64
 import io
@@ -174,12 +174,12 @@ def test_check_and_wrong_password_say_nothing_of_the_address(app, services):
     assert "no project 'nope'" in c.post("/api/remote/check", json={"project": "phone"}).get_json()["check"]["gamayun"]
 
 
-def test_triangulate_over_remote_sources(app, services):
+def test_consensus_over_remote_sources(app, services):
     c, home = app
     save_all(c, services)
     src = c.post("/api/sources", json={"root": "remote:phone"}).get_json()
     assert src["remote"] == "phone" and src["store"] and src["glossary"]
-    r = c.post("/api/triangulate", json={"root": "remote:phone", "task": "alias length too short"}).get_json()
+    r = c.post("/api/consensus", json={"root": "remote:phone", "task": "alias length too short"}).get_json()
     assert not r.get("errors"), r.get("errors")
     assert set(r["used"]) == set(remote.SOURCES)
     assert r["tools"]["glossary"], "the downloaded glossary matched nothing"
@@ -187,7 +187,7 @@ def test_triangulate_over_remote_sources(app, services):
     # boyan answered first: its words went into the query the others were asked
     assert r["boyan"]["names"][0]["name"] == "alias" and r["boyan"]["used_words"]
     assert SEEN[-1].endswith("max_alias_length rule")
-    r = c.post("/api/triangulate", json={"root": "remote:phone", "task": "alias length too short", "words": False}).get_json()
+    r = c.post("/api/consensus", json={"root": "remote:phone", "task": "alias length too short", "words": False}).get_json()
     assert SEEN[-1] == "alias length too short" and not r["boyan"]["used_words"]
     assert not (home / "remote_cache").parent.joinpath("..", "evil.txt").resolve().exists()
     # the other tabs read the code here: refused for a remote project
@@ -198,7 +198,7 @@ def test_a_missing_source_is_named_and_the_rest_answer(app, services):
     c, _ = app
     c.post("/api/remote/save", json={"project": "one", "source": "gamayun", "host": "127.0.0.1",
                                      "port": services["gamayun"], "user": "u", "password": "p", "name": "sqlfluff"})
-    r = c.post("/api/triangulate", json={"root": "remote:one", "task": "alias", "tools": ["gamayun", "simargl"]}).get_json()
+    r = c.post("/api/consensus", json={"root": "remote:one", "task": "alias", "tools": ["gamayun", "simargl"]}).get_json()
     assert r["used"] == ["gamayun"] and "remote project" in r["errors"]["simargl"]
 
 

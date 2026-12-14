@@ -1,4 +1,4 @@
-"""Remote projects: Triangulate over the pantheon's web UIs on other devices, no download.
+"""Remote projects: Consensus over the pantheon's web UIs on other devices, no download.
 
 A remote project is a name and, for each source, the address of the tool's web UI that has it:
 
@@ -13,7 +13,7 @@ name}}} — the same way every tool keeps its own password (netguard.py). The pa
 and never reads them back: the API answers only which sources are saved and whether they
 answer. Saving a source again replaces it.
 
-Each remote source returns what the local one does ({file, score, why}), so triangulate() fuses
+Each remote source returns what the local one does ({file, score, why}), so consensus() fuses
 them the same way. simargl, gamayun and svitovyd search where they are; the glossary is matched
 against the code map here (alkonost has no term -> code search), so a remote glossary is
 downloaded (its zip, with the svitovyd map) into ~/.magura/remote_cache/<project>/ and
@@ -203,7 +203,7 @@ def _alkonost_glossary(e):
     return pid, gl[0]
 
 
-# ── the searches (each returns what triangulate's local one does) ────────────
+# ── the searches (each returns what consensus's local one does) ────────────
 
 def search_simargl(e, q, k, mode="task", sort="freq", top_k=10):
     store, index = _simargl_target(e)
@@ -227,7 +227,7 @@ def search_svitovyd(e, q, k, words):
 
 def search_boyan(e, q, k):
     """{"files", "names", "words"} — boyan answers first; its words go into the others' query."""
-    from .triangulate import BOYAN_WORDS, BOYAN_WORDS_MODE
+    from .consensus import BOYAN_WORDS, BOYAN_WORDS_MODE
     r = _call(e, "boyan", "/api/search", {"project": e["name"], "text": q, "k": min(k, 200),
                                            "words_mode": BOYAN_WORDS_MODE, "top_words": BOYAN_WORDS})
     r["files"] = [{"file": str(f["file"]).replace("\\", "/"), "score": f.get("score"), "why": f.get("why", "")}
@@ -290,10 +290,10 @@ def cached_glossary(home, project):
     return str(dest)
 
 
-# ── what triangulate() needs ─────────────────────────────────────────────────
+# ── what consensus() needs ─────────────────────────────────────────────────
 
 def sources(home, project):
-    """A sources dict for triangulate(): "remote" holds a search function per saved source."""
+    """A sources dict for consensus(): "remote" holds a search function per saved source."""
     saved = load(home).get(project)
     if not saved:
         raise RemoteError(f"no remote project '{project}'")

@@ -100,15 +100,15 @@ async function snippet(path, line) {
   } catch (e) { $('snip').innerHTML = errHtml(e); }
 }
 
-// ── triangulate ───────────────────────────────────────
-$('tri-go').onclick = async () => {
-  const task = $('tri-task').value.trim();
+// ── consensus ───────────────────────────────────────
+$('cons-go').onclick = async () => {
+  const task = $('cons-task').value.trim();
   if (!task) return;
   const tools = [...document.querySelectorAll('.src')].filter(c => c.checked && !c.disabled).map(c => c.value);
-  $('tri-status').textContent = t('working'); $('tri-out').innerHTML = '';
+  $('cons-status').textContent = t('working'); $('cons-out').innerHTML = '';
   try {
-    const r = await api('/api/triangulate', { root: root(), task, tools,
-      top: +$('tri-top').value, singles: +$('tri-singles').value, expand: +$('tri-expand').value });
+    const r = await api('/api/consensus', { root: root(), task, tools,
+      top: +$('cons-top').value, singles: +$('cons-singles').value, expand: +$('cons-expand').value });
     const n = r.used.length;
     // why each source found a file (simargl: its module; gamayun: the terms; svitovyd: the names;
     // glossary: term -> name) — the same explanations simargl's own page gave
@@ -134,12 +134,12 @@ $('tri-go').onclick = async () => {
     const lone = Object.entries(r.singles).flatMap(([tl, fs]) => fs.map(f =>
       `<tr><td>${fileLink(f)}</td><td><span class="chip lone">${esc(tl)}</span></td></tr>`)).join('');
     const errs = Object.entries(r.errors || {}).map(([k, v]) => `<div class="dim">${esc(k)}: ${esc(v)}</div>`).join('');
-    $('tri-out').innerHTML = `<h2>${esc(t('fused', { n, list: r.used.join(', ') }))}</h2>
+    $('cons-out').innerHTML = `<h2>${esc(t('fused', { n, list: r.used.join(', ') }))}</h2>
       <table class="h"><tr><th class="n">#</th><th>${t('file')}</th><th class="n">${t('agree')}</th><th>${t('ranks')}</th><th></th></tr>${fused}</table>
       <h2>${esc(t('singles_h'))}</h2><p class="dim">${esc(t('singles_why'))}</p>
       <table class="h"><tr><th>${t('file')}</th><th>${t('source')}</th></tr>${lone || `<tr><td class="dim">—</td><td></td></tr>`}</table>${extra}${errs}`;
-    $('tri-status').textContent = t('candidates', { n: r.candidates.length });
-  } catch (e) { $('tri-status').textContent = ''; $('tri-out').innerHTML = errHtml(e); }
+    $('cons-status').textContent = t('candidates', { n: r.candidates.length });
+  } catch (e) { $('cons-status').textContent = ''; $('cons-out').innerHTML = errHtml(e); }
 };
 
 // ── trace: lanes of layers, file cards, arrows ────────
