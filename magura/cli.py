@@ -1,5 +1,5 @@
 """magura image <term> | magura search "<task>" | magura consensus "<task>" — the image of a term,
-and the fusion of every source (simargl, gamayun, svitovyd, glossary, boyan) on one task.
+and the fusion of every source (simargl, gamayun, svitovyd, bm25, glossary, boyan) on one task.
 
 The glossary folder: --glossary, else the only folder in ./.1bcoder/glossary/.
 The map: --map, else ./.svitovyd/<name>/map.txt (codemap.find_map).
@@ -85,14 +85,16 @@ def _consensus(a):
     for i, x in enumerate(fused, 1):
         how = ", ".join(f"{t} #{rk}" for t, rk in x["ranks"].items())
         print(f"{i:3}. {x['file']}   [{x['tools']}/{n}: {how}]")
-        lines = [f"{t}: {', '.join(dict.fromkeys(w.strip() for w in why[t][x['file']].split(',')))}"
-                 for t in ("svitovyd", "gamayun", "glossary", "boyan") if why.get(t, {}).get(x["file"])]
+        near = why.get("simargl", {}).get(x["file"])      # the past tasks that changed it; titles hold commas
+        lines = [f"simargl: {near}"] if near else []
+        lines += [f"{t}: {', '.join(dict.fromkeys(w.strip() for w in why[t][x['file']].split(',')))}"
+                 for t in ("svitovyd", "bm25", "gamayun", "glossary", "boyan") if why.get(t, {}).get(x["file"])]
         if x.get("share"):
             lines.append(f"companion: changes with {x['share'] * 100:.1f}% of all tasks")
         if x.get("was"):
             lines.append("was " + ", ".join(x["was"]))
         for ln in lines:
-            print(f"       {ln[:110]}")
+            print(f"       {ln[:150 if ln.startswith('simargl: ') else 110]}")
     shown = {x["file"] for x in fused}
     lone = [(t, f) for t, fs in r["singles"].items() for f in fs if f not in shown]
     if lone:
@@ -135,7 +137,7 @@ def main(argv=None):
     ps.add_argument("--format", choices=["text", "json", "paths"], default="text")
     ps.add_argument("--expand", type=int, default=0, metavar="N",
                     help="add the N glossary terms nearest to the task by meaning (needs the glossary's simargl index)")
-    pt = sub.add_parser("consensus", help="any of simargl, gamayun, svitovyd, glossary, boyan on one task, fused")
+    pt = sub.add_parser("consensus", help="any of simargl, gamayun, svitovyd, bm25, glossary, boyan on one task, fused")
     pt.add_argument("task", help="the task text (title + description), or '-' to read it from stdin")
     pt.add_argument("--root", default=".", help="the project folder the sources are looked for in (default: .)")
     pt.add_argument("--store-dir", default=".simargl", help="simargl's store (default: <root>/.simargl)")
@@ -143,7 +145,7 @@ def main(argv=None):
     pt.add_argument("--gamayun", default=None, metavar="DIR", help="gamayun project folder (default: under <root>/.gamayun)")
     pt.add_argument("--map", default=None, metavar="FILE", help="svitovyd map (default: <root>/.svitovyd/<name>/map.txt)")
     pt.add_argument("--no-words", action="store_true", help="do not add boyan's words to the others' query")
-    pt.add_argument("--tools", help="a comma list of simargl,gamayun,svitovyd,glossary,boyan (default: all the folder has)")
+    pt.add_argument("--tools", help="a comma list of simargl,gamayun,svitovyd,bm25,glossary,boyan (default: all the folder has)")
     pt.add_argument("--top-n", type=int, default=10, help="the fused top")
     pt.add_argument("--singles", type=int, default=3, help="each source's own best files outside the fused top")
     pt.add_argument("--glossary", help="the glossary folder (default: the first in .1bcoder/glossary/)")

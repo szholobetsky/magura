@@ -32,10 +32,11 @@ magura consensus "add a new lint rule that reports identifiers longer than 8 cha
 magura consensus "<task>" --tools gamayun,svitovyd,glossary --format paths
 ```
 
-- **consensus** — any of five sources on one task, their ranked lists fused by reciprocal rank fusion
+- **consensus** — any of six sources on one task, their ranked lists fused by reciprocal rank fusion
   (equal weights, k = 60): simargl (vectors of past tasks), gamayun (statistics of the
-  history), svitovyd (the code map), the glossary (the images above), boyan (the project's own
-  vocabulary, `<folder>/.boyan/`). boyan answers first: its names' files are the fifth list, and its
+  history), svitovyd (the code map), bm25 (the words of the whole code, comments too: `svitovyd bm25 index`
+  writes the index; simrgl exp21.11: 697 -> 740 gold files on 264 tasks of three projects), the glossary (the images above), boyan (the project's own
+  vocabulary, `<folder>/.boyan/`). boyan answers first: its names' files are a list of their own, and its
   project words (D-masks) are appended to the query the others get (`words=False` / `"words": false`
   keeps the query as typed); simrgl exp17.8: a newcomer's paraphrases 119 -> 144 gold files in the
   fused top 10, the developers' text 141 -> 145. Every source is

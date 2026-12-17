@@ -1,6 +1,7 @@
-"""The consensus of any of four sources: simargl (vectors of past tasks and code), gamayun
-(statistics of the history), svitovyd (the code map) and the glossary (Magura's own: task
--> glossary terms -> their images in the code).
+"""The consensus of any of six sources: simargl (vectors of past tasks and code), gamayun
+(statistics of the history), svitovyd (the code map), bm25 (svitovyd's word index: the whole text
+of the code, comments too), the glossary (Magura's own: task -> glossary terms -> their images in
+the code) and boyan (the project's vocabulary).
 
 Each source ranks files for the task on its own; the lists are merged by reciprocal rank
 fusion with equal weights (k = 60, simrgl exp10). A file only one
@@ -17,13 +18,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from collections import defaultdict
 from pathlib import Path
 
 TRI_K = 60
 HUB_SHARE = 0.01        # a file changed by >= 1 % of past tasks is a companion of many changes (exp11)
-SOURCES = ("simargl", "gamayun", "svitovyd", "glossary", "boyan")
+SOURCES = ("simargl", "gamayun", "svitovyd", "bm25", "glossary", "boyan")
 _onto_cache = {}
 
 
@@ -42,7 +44,8 @@ def _norm(p):
 def find_sources(root=".", store_dir=".simargl"):
     """What a project folder has: {"store", "project", "gamayun", "map", "glossary", "notes"}."""
     root = Path(root).resolve()
-    out = {"store": None, "project": None, "gamayun": None, "map": None, "glossary": None, "boyan": None, "notes": []}
+    out = {"store": None, "project": None, "gamayun": None, "map": None, "bm25": None, "glossary": None, "boyan": None,
+           "notes": []}
     st = Path(store_dir) if os.path.isabs(store_dir) else root / store_dir
     if st.is_dir():
         idx = sorted(d.name for d in st.iterdir() if (d / "meta.json").is_file() and (d / "units.int8").is_file())
@@ -67,6 +70,13 @@ def find_sources(root=".", store_dir=".simargl"):
         out["gamayun"] = _registered_gamayun(root)
     from .codemap import find_map
     out["map"] = find_map(root)                    # <root>/.svitovyd/<name>/map.txt
+    sd = root / ".svitovyd"
+    if sd.is_dir():                                # .svitovyd/<name>/bm25.db: the one named like the folder first
+        dbs = sorted(d / "bm25.db" for d in sd.iterdir() if (d / "bm25.db").is_file())
+        if (sd / "bm25.db").is_file():             # beside a map written before the rule
+            dbs.append(sd / "bm25.db")
+        if dbs:
+            out["bm25"] = str(next((p for p in dbs if p.parent.name == root.name), dbs[0]))
     gl = root / ".1bcoder" / "glossary"
     if gl.is_dir():
         dirs = sorted(d for d in gl.iterdir() if d.is_dir())
@@ -108,11 +118,27 @@ def _registered_gamayun(root):
 
 # ── one source each ───────────────────────────────────────────────────────────
 
+def past_tasks(units, top=2, width=60):
+    """{file: "6007 MariaDB: Add ... | 7882 ..."} - the past tasks nearest to the query that changed the file (simargl's
+    units, nearest first): why simargl names it. A title ends where the description's markup begins, else at width."""
+    out = {}
+    for u in units or []:
+        s = " ".join(re.split(r"<!--|###|[\r\n]", str(u.get("text_preview") or ""), maxsplit=1)[0].split())
+        s = s if len(s) <= width else s[:width].rsplit(" ", 1)[0] + "..."
+        uid = str(u.get("unit_id") or "")
+        line = f"{uid[:8] if u.get('unit_type') == 'commit' else uid} {s}".strip()
+        for f in dict.fromkeys(_norm(x) for x in u.get("files") or []):
+            if line and len(out.setdefault(f, [])) < top:
+                out[f].append(line)
+    return {f: " | ".join(v) for f, v in out.items()}
+
+
 def _simargl(q, store, project, k, mode="task", sort="freq", top_k=10):
     from simargl.searcher import search as do_search
     res = do_search(q, mode=mode or "task", sort=sort or "freq", top_n=k, top_k=top_k, project_id=project,
                     store_dir=store)
-    return [{"file": _norm(f["path"]), "score": round(float(f.get("score") or 0), 4), "why": f.get("module", "")}
+    why = past_tasks(res.get("units"))
+    return [{"file": _norm(f["path"]), "score": round(float(f.get("score") or 0), 4), "why": why.get(_norm(f["path"]), "")}
             for f in res["files"] if f["path"] and f["path"] != "unknown"]   # the no-path placeholder
 
 
@@ -142,6 +168,11 @@ def _svitovyd(q, mp, k, words):
     r = G.files_for_text(G.load(mp), q, k)
     words.extend(r.get("words") or [])
     return [{"file": x["file"], "score": x.get("score"), "why": ", ".join(x["names"])} for x in r["files"]]
+
+
+def _bm25(q, db, k):
+    from svitovyd.bm25 import search
+    return [{"file": x["file"], "score": x["score"], "why": ", ".join(x["words"][:6])} for x in search(db, q, k)["files"]]
 
 
 def _glossary(q, gloss, mp, k, expand=0):
@@ -183,17 +214,20 @@ def _fuse(lists, k=TRI_K):
 # ── consensus ─────────────────────────────────────────────────────────────
 
 STEP = {"simargl": "similar past tasks (embedding)", "gamayun": "the ontology of the task history",
-        "svitovyd": "code names (the map)", "glossary": "glossary terms -> code names"}
+        "svitovyd": "code names (the map)", "bm25": "words of the whole code", "glossary": "glossary terms -> code names"}
 
 
 def consensus(query, root=".", tools=None, k=50, top=10, singles=3, sources=None, expand=0,
                 mode="task", sort="freq", top_k=10, errors=None, drop_gone=True, root_given=True, words=True):
-    """Any of the five sources on one task, fused, plus each source's singles.
+    """Any of the six sources on one task, fused, plus each source's singles.
 
     boyan (the project's vocabulary, its own tool) answers first: its files are the fifth list, and
     its words for the query (D-masks guesses + rare RM3 words, BOYAN_WORDS of them) are appended to the
     query the other sources get (words=False: the query as typed). simrgl exp17.8: a newcomer's paraphrases 119 -> 144
     gold files in the fused top 10 (21 / 5, p = 0.002); the developers' own text 141 -> 145, no harm.
+
+    bm25 (svitovyd bm25 index): simrgl exp21.11, 264 tasks of three projects x 3 texts: 697 -> 740 gold files in
+    the fused top 10 (69 tasks better, 30 worse, p = 0.0001); the gain is on the two big ones, sqlfluff even.
 
     tools: names to use (default: every source the folder has). sources: find_sources(root)
     or the caller's own. mode / sort / top_k: simargl's search. errors: a source the caller
@@ -216,7 +250,7 @@ def consensus(query, root=".", tools=None, k=50, top=10, singles=3, sources=None
     boyan, q0 = None, q
     from . import progress
     has = {"boyan": b_run, "simargl": src.get("store") and src.get("project"), "gamayun": src.get("gamayun"),
-           "svitovyd": src.get("map"), "glossary": (src.get("glossary") or src.get("remote_glossary")) and src.get("map")}
+           "svitovyd": src.get("map"), "bm25": src.get("bm25"), "glossary": (src.get("glossary") or src.get("remote_glossary")) and src.get("map")}
     progress.total(sum(1 for n in want if has.get(n) or n in (src.get("remote") or {})) + 1)   # + the fusion
     if "boyan" in want and b_run:
         progress.step("boyan: the project's names and words")
@@ -237,6 +271,7 @@ def consensus(query, root=".", tools=None, k=50, top=10, singles=3, sources=None
                     lambda: _simargl(q, src["store"], src["project"], k, mode, sort, top_k)),
         "gamayun": (src.get("gamayun"), lambda: _gamayun(q, src["gamayun"], k)),
         "svitovyd": (src.get("map"), lambda: _svitovyd(q, src["map"], k, words)),
+        "bm25": (src.get("bm25"), lambda: _bm25(q, src["bm25"], k)),
         "glossary": (src.get("glossary") and src.get("map"), lambda: _glossary(q, src["glossary"], src["map"], k, expand)),
         "boyan": (b_run, None),                          # answered above
     }

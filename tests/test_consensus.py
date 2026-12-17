@@ -48,3 +48,29 @@ def test_no_dot_paths_in_the_fusion(tmp_path):
                       tools=["simargl"], root_given=False)
     assert [x["file"] for x in r["fused"]] == ["src/a.py"]
     assert T.hidden(".pre-commit-config.yaml") and not T.hidden("src/a.py")
+
+
+def test_bm25_is_a_source_when_its_index_is_there(tmp_path):
+    """svitovyd's word index: found in .svitovyd/<name>/, asked, left out when not ticked."""
+    import pytest
+    B = pytest.importorskip("svitovyd.bm25")
+    (tmp_path / "a.py").write_text("# the customer pays twice\ndef pay():\n    pass\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def other():\n    pass\n", encoding="utf-8")
+    assert T.find_sources(tmp_path)["bm25"] is None
+    B.build(str(tmp_path), str(tmp_path / ".svitovyd" / "bm25.db"), log=lambda s: None)      # beside an old map
+    assert T.find_sources(tmp_path)["bm25"]
+    (tmp_path / ".svitovyd" / "bm25.db").unlink()
+    B.build(str(tmp_path), str(tmp_path / ".svitovyd" / "any" / "bm25.db"), log=lambda s: None)
+    assert T.find_sources(tmp_path)["bm25"].endswith("bm25.db")
+    r = T.consensus("customer", str(tmp_path))
+    assert r["used"] == ["bm25"] and [x["file"] for x in r["fused"]] == ["a.py"]
+    assert r["tools"]["bm25"][0]["why"] == "customer"
+
+
+def test_why_simargl_names_a_file_is_its_nearest_past_tasks():
+    u = lambda i, text, files, kind="task": {"unit_id": i, "unit_type": kind, "text_preview": text, "files": files}
+    why = T.past_tasks([u("7", "Add a rule, a second <!--Thanks--> for", ["a\\x.py", "a/y.py"]), u("8", "word " * 40, ["a/x.py"]),
+                        u("9", "third", ["a/x.py"]), u("0123456789abcdef", "fix\nbody", ["b.py"], "commit")])
+    assert why["a/y.py"] == "7 Add a rule, a second" and why["b.py"] == "01234567 fix"
+    assert why["a/x.py"].startswith("7 Add a rule, a second | 8 word") and why["a/x.py"].endswith("...") and "third" not in why["a/x.py"]
+    assert T.past_tasks(None) == {}

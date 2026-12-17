@@ -68,7 +68,7 @@ function showSources() {
       item(s.map, 'svitovyd', t('src_remote')), item(s.glossary, t('src_glossary'), t('src_remote')),
       item(s.boyan, 'boyan', t('src_remote'))].join('');
     document.querySelectorAll('.src').forEach(c => {
-      const have = { simargl: s.store, gamayun: s.gamayun, svitovyd: s.map, glossary: s.glossary && s.map, boyan: s.boyan }[c.value];
+      const have = { simargl: s.store, gamayun: s.gamayun, svitovyd: s.map, bm25: s.bm25, glossary: s.glossary && s.map, boyan: s.boyan }[c.value];
       c.disabled = !have; c.checked = !!have;
     });
     return;
@@ -77,13 +77,14 @@ function showSources() {
     item(s.store, 'simargl', s.store ? `${s.store} · ${s.project}` : t('src_missing')),
     item(s.gamayun, 'gamayun', s.gamayun || t('src_missing')),
     item(s.map, 'svitovyd', s.map || t('src_missing')),
+    item(s.bm25, 'bm25', s.bm25 || t('bm25_missing')),
     item(s.map_d3, t('src_d3'), ''),
     item(s.glossary, t('src_glossary') + (s.glossaries && s.glossaries.length ? ': ' + s.glossaries.join(', ') : ''), s.glossary || t('src_missing')),
     item(s.vectors, t('src_vectors'), t('src_vectors_title')),
     item(s.boyan, 'boyan', s.boyan || t('src_missing')),
   ].join('') + (s.notes || []).map(n => `<span class="dim">${esc(n)}</span>`).join('');
   document.querySelectorAll('.src').forEach(c => {
-    const have = { simargl: s.store, gamayun: s.gamayun, svitovyd: s.map, glossary: s.glossary && s.map, boyan: s.boyan }[c.value];
+    const have = { simargl: s.store, gamayun: s.gamayun, svitovyd: s.map, bm25: s.bm25, glossary: s.glossary && s.map, boyan: s.boyan }[c.value];
     c.disabled = !have; if (!have) c.checked = false;
   });
 }
@@ -110,17 +111,17 @@ $('cons-go').onclick = async () => {
     const r = await api('/api/consensus', { root: root(), task, tools,
       top: +$('cons-top').value, singles: +$('cons-singles').value, expand: +$('cons-expand').value });
     const n = r.used.length;
-    // why each source found a file (simargl: its module; gamayun: the terms; svitovyd: the names;
-    // glossary: term -> name) — the same explanations simargl's own page gave
+    // why each source found a file (simargl: the nearest past tasks that changed it; gamayun: the terms; svitovyd: the names;
+    // glossary: term -> name); a task's title may hold commas, so simargl's line is shown as it is
     const why = {};
     Object.entries(r.tools).forEach(([tl, xs]) => xs.forEach(x => {
       const f = x.now || x.file;
-      if (x.why) (why[f] = why[f] || []).push(`${tl}: ${[...new Set(String(x.why).split(',').map(s => s.trim()))].join(', ')}`);
+      if (x.why) (why[f] = why[f] || []).push(`${tl}: ${tl === 'simargl' ? x.why : [...new Set(String(x.why).split(',').map(s => s.trim()))].join(', ')}`);
     }));
     const marks = x => [x.share ? t('companion', { p: (x.share * 100).toFixed(1) }) : '',
                         x.was ? t('was', { p: x.was.join(', ') }) : '', x.gone ? t('gone') : ''].filter(Boolean);
     const fused = r.fused.filter(x => !x.gone).slice(0, r.top).map((x, i) => `<tr><td class="n">${i + 1}</td>
-      <td>${fileLink(x.file)}${(why[x.file] || []).map(w => `<div class="dim mono">${esc(w.slice(0, 140))}</div>`).join('')}</td>
+      <td>${fileLink(x.file)}${(why[x.file] || []).map(w => `<div class="dim mono">${esc(w.slice(0, w.startsWith('simargl: ') ? 170 : 140))}</div>`).join('')}</td>
       <td class="n">${x.tools}/${n}</td><td>${Object.entries(x.ranks).map(([tl, rk]) => `<span class="chip">${esc(tl)} #${rk}</span>`).join('')}</td>
       <td class="dim">${marks(x).map(esc).join('<br>')}</td></tr>`).join('');
     const words = (r.identifiers || []).map(w => typeof w === 'object' ? w.word : w);

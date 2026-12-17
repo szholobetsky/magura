@@ -39,7 +39,9 @@ def fake_simargl():
         b = request.get_json()
         assert b["store"] == "/there/.simargl" and b["project"] == "default"
         return jsonify({"files": [{"path": "src\\rules\\AL06.py", "score": 0.9, "module": "rules"},
-                                  {"path": "unknown", "score": 0.1}]})
+                                  {"path": "unknown", "score": 0.1}],
+                        "units": [{"unit_id": "77", "unit_type": "task", "text_preview": "AL06: alias length, again",
+                                   "files": ["src\\rules\\AL06.py"]}]})
     return app
 
 
@@ -184,6 +186,7 @@ def test_consensus_over_remote_sources(app, services):
     assert set(r["used"]) == set(remote.SOURCES)
     assert r["tools"]["glossary"], "the downloaded glossary matched nothing"
     assert r["fused"][0]["file"] == "src/rules/AL06.py" and r["fused"][0]["tools"] == 5
+    assert r["tools"]["simargl"][0]["why"] == "77 AL06: alias length, again"     # the past task, not the module
     # boyan answered first: its words went into the query the others were asked
     assert r["boyan"]["names"][0]["name"] == "alias" and r["boyan"]["used_words"]
     assert SEEN[-1].endswith("max_alias_length rule")

@@ -59,6 +59,7 @@ I18N.es = {
   rm_ph_glossary: "proyecto alkonost allí (o proyecto/glosario)",
   src_remote: "remoto",
   rm_help: "Consenso a través de las interfaces web de las herramientas en otros dispositivos, sin descargar sus índices (solo se trae un glosario, con el mapa, porque el emparejamiento término -> código se hace aquí). Por fuente: dirección y puerto de la página de la herramienta, usuario y contraseña si los tiene, y el nombre del proyecto allí. Se guarda en texto plano en ~/.magura/remote.json y nunca se muestra aquí; guardar una fuente de nuevo la reemplaza. La herramienta remota debe iniciarse abierta a la red (--bind 0.0.0.0).",
+  bm25_title: "Las palabras de todo el código, también los comentarios (svitovyd bm25)", bm25_missing: "no hay índice de palabras en esta carpeta: svitovyd bm25 index",
   boyan_title: "El vocabulario propio del proyecto (boyan): los archivos de sus nombres como quinta fuente, sus palabras añadidas a la consulta de los demás", boyan_names: "boyan — los nombres del proyecto:",
   boyan_words: "boyan — las palabras del proyecto, añadidas a la consulta:", boyan_words_off: "boyan — las palabras del proyecto (no añadidas):",
 };

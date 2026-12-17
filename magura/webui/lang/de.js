@@ -59,6 +59,7 @@ I18N.de = {
   rm_ph_glossary: "alkonost-Projekt dort (oder Projekt/Glossar)",
   src_remote: "entfernt",
   rm_help: "Konsens über die Weboberflächen der Werkzeuge auf anderen Geräten, ohne ihre Indizes herunterzuladen (nur ein Glossar wird samt Karte geholt, weil die Zuordnung Begriff -> Code hier läuft). Je Quelle: Adresse und Port der Werkzeugseite, Login und Passwort falls vorhanden, und der Projektname dort. Als Klartext in ~/.magura/remote.json gespeichert und hier nie angezeigt; erneutes Speichern ersetzt die Quelle. Das entfernte Werkzeug muss fürs Netz geöffnet gestartet sein (--bind 0.0.0.0).",
+  bm25_title: "Die Wörter des ganzen Codes, auch der Kommentare (svitovyd bm25)", bm25_missing: "kein Wortindex in diesem Ordner: svitovyd bm25 index",
   boyan_title: "Das eigene Vokabular des Projekts (boyan): die Dateien seiner Namen als fünfte Quelle, seine Wörter in der Anfrage der anderen", boyan_names: "boyan — die Namen des Projekts:",
   boyan_words: "boyan — die Wörter des Projekts, zur Anfrage hinzugefügt:", boyan_words_off: "boyan — die Wörter des Projekts (nicht hinzugefügt):",
 };

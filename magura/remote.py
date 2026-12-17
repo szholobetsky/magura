@@ -206,11 +206,13 @@ def _alkonost_glossary(e):
 # ── the searches (each returns what consensus's local one does) ────────────
 
 def search_simargl(e, q, k, mode="task", sort="freq", top_k=10):
+    from .consensus import past_tasks
     store, index = _simargl_target(e)
     r = _call(e, "simargl", "/api/search", {"store": store, "project": index, "query": q, "mode": mode or "task",
                                            "sort": sort or "freq", "top_n": min(k, 200), "top_k": top_k})
+    why = past_tasks(r.get("units"))
     return [{"file": str(f["path"]).replace("\\", "/"), "score": round(float(f.get("score") or 0), 4),
-             "why": f.get("module", "")} for f in r.get("files") or [] if f.get("path") and f["path"] != "unknown"]
+             "why": why.get(str(f["path"]).replace("\\", "/"), "")} for f in r.get("files") or [] if f.get("path") and f["path"] != "unknown"]
 
 
 def search_gamayun(e, q, k):

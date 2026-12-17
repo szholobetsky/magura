@@ -162,7 +162,7 @@ def create_app():
             if os.path.isdir(gl) else []
         src["map_d3"] = bool(src.get("map")) and os.path.isfile(os.path.join(os.path.dirname(src["map"]), "map_d3.txt"))
         src["vectors"] = bool(src.get("glossary")) and os.path.isdir(os.path.join(src["glossary"], ".simargl", "glossary"))
-        if any(src.get(k) for k in ("store", "gamayun", "map", "glossary", "boyan")):
+        if any(src.get(k) for k in ("store", "gamayun", "map", "bm25", "glossary", "boyan")):
             _remember(root)
         return jsonify(src)
 
